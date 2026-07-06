@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunker Pitch Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --teal:#1B4D3E;--teal-mid:#2D6A4F;--teal-lt:#52B788;--teal-pale:#D8F3DC;
+  --purple:#7C3AED;--purple-lt:#EDE9FE;
+  --pink:#EC4899;--pink-lt:#FCE7F3;
+  --amber:#D97706;--amber-lt:#FEF3C7;
+  --blue:#2563EB;--blue-lt:#DBEAFE;
+  --white:#FAFAF9;--gray-50:#F5F5F4;--gray-100:#E7E5E4;
+  --gray-300:#A8A29E;--gray-500:#78716C;--gray-700:#44403C;--gray-900:#1C1917;
+  --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.10);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--white);color:var(--gray-900);min-height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+.header{background:var(--teal);padding:14px 28px;display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.header-logo{font-size:18px;font-weight:700;color:white;letter-spacing:-.02em;}
+.header-logo span{color:var(--teal-lt);}
+.header-sub{font-size:12px;color:rgba(255,255,255,.45);margin-left:auto;letter-spacing:.04em;}
+
+/* MODE TABS */
+.mode-tabs{display:flex;background:rgba(255,255,255,.12);border-radius:8px;padding:3px;margin-left:20px;}
+.mode-tab{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:rgba(255,255,255,.55);border:none;background:transparent;font-family:inherit;transition:all .15s;}
+.mode-tab.active{background:white;color:var(--teal);}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:340px 1fr;flex:1;min-height:0;}
+
+/* SIDEBAR */
+.sidebar{background:var(--gray-50);border-right:1px solid var(--gray-100);padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;height:calc(100vh - 52px);}
+.sidebar-section{display:flex;flex-direction:column;gap:8px;}
+.label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--gray-100);border-radius:var(--radius);padding:9px 11px;font-family:'Inter',sans-serif;font-size:13px;color:var(--gray-700);background:white;outline:none;transition:border-color .15s;}
+textarea{resize:vertical;min-height:90px;line-height:1.6;}
+textarea:focus,input[type=text]:focus{border-color:var(--teal-mid);}
+textarea::placeholder,input[type=text]::placeholder{color:var(--gray-300);}
+.hint{font-size:11px;color:var(--gray-300);line-height:1.5;}
+.divider{height:1px;background:var(--gray-100);}
+
+/* BUTTONS */
+.btn-primary{width:100%;background:var(--teal);color:white;border:none;border-radius:var(--radius);padding:12px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;letter-spacing:-.01em;}
+.btn-primary:hover{background:var(--teal-mid);}
+.btn-primary:disabled{background:var(--gray-300);cursor:not-allowed;}
+.btn-secondary{width:100%;background:white;color:var(--gray-700);border:1.5px solid var(--gray-100);border-radius:var(--radius);padding:9px 20px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-secondary:hover{border-color:var(--teal-mid);color:var(--teal);}
+
+/* CADENCE */
+.cadence-row{display:flex;gap:6px;align-items:center;}
+.cadence-row input[type=text]{flex:1;}
+.cadence-num{display:flex;align-items:center;gap:2px;}
+.cadence-btn{width:26px;height:26px;border:1.5px solid var(--gray-100);border-radius:5px;background:white;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-500);}
+.cadence-btn:hover{background:var(--gray-100);}
+.cadence-val{font-size:13px;font-weight:600;color:var(--gray-700);width:20px;text-align:center;}
+.type-row{display:flex;gap:6px;}
+.type-btn{flex:1;padding:7px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:1.5px solid var(--gray-100);background:white;color:var(--gray-300);transition:all .1s;}
+.type-btn.imp-active{background:var(--teal-pale);border-color:var(--teal-pale);color:var(--teal);}
+.type-btn.exp-active{background:var(--pink-lt);border-color:var(--pink-lt);color:var(--pink);}
+
+/* TOPIC TAGS */
+.topic-tag-list{display:flex;flex-wrap:wrap;gap:6px;}
+.topic-tag{display:flex;align-items:center;gap:5px;background:white;border:1.5px solid var(--gray-100);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--gray-700);}
+.tag-type{font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;}
+.tag-cadence{font-size:11px;color:var(--gray-300);font-weight:500;}
+.tag-remove{cursor:pointer;color:var(--gray-300);font-size:13px;margin-left:2px;}
+.tag-remove:hover{color:var(--pink);}
+
+/* PRO TOOLS */
+.pro-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.pro-tool-btn{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--gray-100);background:white;font-size:11px;font-weight:600;color:var(--gray-700);cursor:pointer;text-decoration:none;transition:all .1s;}
+.pro-tool-btn:hover{border-color:var(--teal-mid);color:var(--teal);}
+.pro-tool-icon{font-size:14px;}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;height:calc(100vh - 52px);overflow:hidden;}
+.main-toolbar{padding:12px 24px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:10px;flex-shrink:0;background:white;}
+.filter-btn{font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;border:1.5px solid var(--gray-100);background:white;cursor:pointer;color:var(--gray-500);transition:all .1s;}
+.filter-btn.f-all{background:var(--teal);border-color:var(--teal);color:white;}
+.filter-btn.f-imp{background:var(--teal-pale);border-color:var(--teal-lt);color:var(--teal);}
+.filter-btn.f-exp{background:var(--pink-lt);border-color:var(--pink);color:var(--pink);}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.toolbar-count{font-size:12px;color:var(--gray-300);}
+
+/* SEARCH RESULTS PANEL */
+.search-panel{border-bottom:1px solid var(--gray-100);background:white;flex-shrink:0;max-height:260px;overflow-y:auto;display:none;}
+.search-panel.visible{display:block;}
+.search-panel-header{padding:10px 24px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gray-50);position:sticky;top:0;background:white;z-index:1;}
+.search-panel-title{font-size:12px;font-weight:600;color:var(--gray-700);}
+.search-tabs{display:flex;gap:6px;margin-left:auto;}
+.search-tab{font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;border:1.5px solid var(--gray-100);background:white;cursor:pointer;color:var(--gray-500);font-family:inherit;}
+.search-tab.active{background:var(--blue-lt);border-color:var(--blue);color:var(--blue);}
+.search-results{padding:10px 24px;display:flex;flex-direction:column;gap:8px;}
+.search-result{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1.5px solid var(--gray-100);border-radius:8px;background:var(--gray-50);cursor:pointer;transition:all .1s;}
+.search-result:hover{border-color:var(--teal-mid);background:var(--teal-pale);}
+.search-result.selected{border-color:var(--teal);background:var(--teal-pale);}
+.sr-platform{font-size:16px;flex-shrink:0;}
+.sr-body{flex:1;min-width:0;}
+.sr-title{font-size:12px;font-weight:600;color:var(--gray-900);margin-bottom:2px;line-height:1.4;}
+.sr-meta{font-size:11px;color:var(--gray-300);}
+.sr-select{font-size:11px;font-weight:600;color:var(--teal);white-space:nowrap;flex-shrink:0;margin-top:2px;}
+
+/* PITCHES */
+.pitches-wrap{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px;}
+
+/* MASTER-DETAIL LAYOUT */
+.pitches-split{flex:1;display:flex;overflow:hidden;min-height:0;}
+.pitch-list-pane{width:300px;flex-shrink:0;border-right:1px solid var(--gray-100);overflow-y:auto;padding:12px;background:var(--gray-25,#FAFAF9);}
+.pitch-detail-pane{flex:1;overflow-y:auto;padding:20px 24px;min-width:0;}
+.pitch-row{padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:5px;border:1.5px solid transparent;transition:all .12s;background:white;box-shadow:var(--shadow);}
+.pitch-row:hover{border-color:var(--teal);}
+.pitch-row.active{background:var(--teal-pale);border-color:var(--teal);}
+.pitch-row-headline{font-size:12.5px;font-weight:600;color:var(--gray-900);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pitch-row-meta{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.pitch-row-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pitch-row-topic{font-size:10.5px;color:var(--gray-300);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pitch-list-empty{padding:24px 14px;text-align:center;color:var(--gray-300);font-size:12px;}
+
+/* EMPTY STATE */
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray-300);text-align:center;padding:60px 40px;}
+.empty-icon{font-size:44px;margin-bottom:14px;}
+.empty-title{font-size:16px;font-weight:600;color:var(--gray-500);margin-bottom:6px;}
+.empty-sub{font-size:13px;line-height:1.7;}
+
+/* PITCH CARD */
+.pitch-card{background:white;border:1.5px solid var(--gray-100);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .15s;}
+.pitch-card:hover{box-shadow:var(--shadow-lg);}
+.pitch-card-header{padding:14px 18px 12px;border-bottom:1px solid var(--gray-50);display:flex;align-items:flex-start;gap:10px;}
+.pitch-headline{flex:1;font-size:15px;font-weight:600;color:var(--gray-900);line-height:1.4;letter-spacing:-.01em;}
+.pitch-type-badge{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+.type-imp{background:var(--teal-pale);color:var(--teal);}
+.type-exp{background:var(--pink-lt);color:var(--pink);}
+.pitch-fields{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.pitch-field{padding:10px 18px;border-bottom:1px solid var(--gray-50);border-right:1px solid var(--gray-50);position:relative;padding-right:32px;}
+.pitch-field:nth-child(even){border-right:none;}
+.pitch-field.full{grid-column:1/-1;border-right:none;}
+.field-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-300);margin-bottom:4px;}
+.field-value{font-size:12px;color:var(--gray-700);line-height:1.5;}
+.field-value.slug-val{font-family:'Courier New',monospace;font-size:11px;color:var(--teal-mid);background:var(--teal-pale);padding:3px 7px;border-radius:4px;display:inline-block;}
+.field-value.kw{color:var(--purple);font-weight:500;}
+.field-copy-btn{background:none;border:none;cursor:pointer;font-size:12px;color:var(--gray-300);padding:3px 5px;border-radius:5px;line-height:1;transition:all .12s;flex-shrink:0;}
+.field-copy-btn:hover{background:var(--gray-50);color:var(--teal-mid);}
+.field-copy-btn.copied{color:var(--teal-mid);}
+.field-copy-btn--abs{position:absolute;top:8px;right:8px;}
+.pitch-card-header{position:relative;}
+
+.find-source-btn{margin-top:8px;background:var(--teal-pale);border:1px solid var(--teal);color:var(--teal-mid);font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .12s;}
+.find-source-btn:hover{background:var(--teal);color:white;}
+.find-source-btn:disabled{opacity:.6;cursor:not-allowed;}
+.found-sources{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.found-source-empty{font-size:11.5px;color:var(--gray-300);line-height:1.5;padding:8px 10px;background:var(--gray-50);border-radius:8px;}
+.found-source-row{display:flex;align-items:center;gap:10px;background:var(--gray-50);border-radius:8px;padding:8px 10px;}
+.found-source-info{flex:1;min-width:0;}
+.found-source-title{font-size:11.5px;font-weight:600;color:var(--gray-700);line-height:1.4;}
+.found-source-url{font-size:10.5px;color:var(--gray-300);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+.found-source-use{flex-shrink:0;background:white;border:1px solid var(--teal);color:var(--teal-mid);font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:inherit;}
+.pill-red{background:var(--pink-lt);color:#BE185D;}
+
+.found-source-use:hover{background:var(--teal);color:white;}
+
+.dupe-check-section{padding:12px 18px;border-top:1px solid var(--gray-50);background:var(--gray-25,#FAFAF9);}
+.dupe-check-btn{background:var(--amber-lt);border:1px solid var(--amber);color:#92400E;font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .12s;}
+.dupe-check-btn:hover{background:var(--amber);color:white;}
+.dupe-check-btn:disabled{opacity:.6;cursor:not-allowed;}
+.dupe-check-result{margin-top:10px;}
+.dupe-check-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dupe-check-text{font-size:11.5px;color:var(--gray-700);line-height:1.5;}
+.dupe-match-row{background:white;border:1px solid var(--gray-100);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.dupe-match-title{font-size:11.5px;font-weight:600;color:var(--gray-700);line-height:1.4;}
+.dupe-match-url{font-size:10.5px;color:var(--gray-300);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.pill-purple{background:var(--purple-lt);color:var(--purple);}
+.pill-teal{background:var(--teal-pale);color:var(--teal);}
+.pill-amber{background:var(--amber-lt);color:var(--amber);}
+
+/* EDITABLE SOURCE URL */
+.source-url-wrap{padding:10px 18px;border-bottom:1px solid var(--gray-50);grid-column:1/-1;}
+.source-url-input{width:100%;border:1.5px solid var(--gray-100);border-radius:7px;padding:7px 10px;font-family:'Inter',sans-serif;font-size:12px;color:var(--teal-mid);outline:none;transition:border-color .15s;}
+.source-url-input:focus{border-color:var(--teal-mid);}
+.source-url-input::placeholder{color:var(--gray-300);font-style:italic;}
+
+/* DUPE */
+.dupe-warning{display:flex;align-items:flex-start;gap:8px;padding:8px 18px;background:var(--amber-lt);border-top:1px solid #FDE68A;font-size:11px;color:#92400E;line-height:1.5;}
+
+/* CARD FOOTER */
+.pitch-card-footer{padding:10px 18px;background:var(--gray-50);display:flex;gap:8px;align-items:center;border-top:1px solid var(--gray-100);}
+.topic-chip{font-size:11px;color:var(--gray-500);background:white;border:1px solid var(--gray-100);border-radius:10px;padding:2px 8px;}
+.source-chip{font-size:10px;color:var(--blue);background:var(--blue-lt);border-radius:8px;padding:2px 7px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn-copy{margin-left:auto;font-size:11px;font-weight:600;color:var(--gray-500);background:white;border:1.5px solid var(--gray-100);border-radius:7px;padding:5px 12px;cursor:pointer;transition:all .1s;font-family:inherit;}
+.btn-copy:hover{border-color:var(--teal);color:var(--teal);}
+.btn-copy.copied{border-color:var(--teal-lt);color:var(--teal);background:var(--teal-pale);}
+
+/* LOADING */
+.loading-card{background:white;border:1.5px solid var(--gray-100);border-radius:12px;padding:20px 18px;box-shadow:var(--shadow);}
+.loading-bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--gray-100) 25%,var(--gray-50) 50%,var(--gray-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;margin-bottom:10px;}
+.w-80{width:80%;}.w-60{width:60%;}.w-40{width:40%;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--gray-100);border-radius:10px;}
+
+/* HEADER GEAR */
+.gear-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.55);font-size:16px;padding:4px 6px;border-radius:6px;transition:all .15s;line-height:1;}
+.gear-btn:hover{color:white;background:rgba(255,255,255,.12);}
+
+/* OVERLAY (shared by gate + settings) */
+.overlay{position:fixed;inset:0;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;z-index:100;}
+.overlay-hidden{display:none;}
+.modal{background:white;border-radius:14px;width:420px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-header{padding:20px 24px 4px;}
+.modal-title{font-size:17px;font-weight:700;color:var(--gray-900);letter-spacing:-.01em;}
+.modal-sub{font-size:12px;color:var(--gray-500);line-height:1.6;margin-top:6px;}
+.modal-body{padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;}
+.modal-field{display:flex;flex-direction:column;gap:6px;}
+.modal-field .label{margin-bottom:0;}
+.modal-actions{display:flex;gap:8px;margin-top:4px;}
+.modal-actions .btn-primary{flex:1;}
+.modal-error{font-size:12px;color:#B91C1C;background:#FEE2E2;border-radius:8px;padding:8px 10px;display:none;line-height:1.5;}
+.modal-error.visible{display:block;}
+.modal-note{font-size:11px;color:var(--gray-300);line-height:1.6;}
+.gate-icon{font-size:30px;margin-bottom:2px;}
+.settings-section-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);margin-top:6px;}
+.link-btn{background:none;border:none;color:var(--gray-500);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0;}
+.link-btn:hover{color:var(--teal);}
+.saved-flash{font-size:11px;color:var(--teal-mid);font-weight:600;display:none;}
+.saved-flash.visible{display:inline;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Hunker <span>Pitch Studio</span></div>
+  <div class="mode-tabs">
+    <button class="mode-tab" id="tab-topic" onclick="switchMode('topic')">✏️ Topic First</button>
+    <button class="mode-tab active" id="tab-search" onclick="switchMode('search')">🔍 Search First</button>
+  </div>
+  <div class="header-sub">Audience Development · Pitch Ideation</div>
+  <button class="gear-btn" onclick="openSettings()" title="Settings">⚙️</button>
+</div>
+
+<!-- CONNECT TO BACKEND (first launch) -->
+<div class="overlay overlay-hidden" id="gate-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="gate-icon">🔌</div>
+      <div class="modal-title">Connect Pitch Studio</div>
+      <div class="modal-sub">Hunker Pitch Studio uses a private backend to generate pitches and surface trending content — your API key stays on the server, never in this file. Paste the backend URL below once and you're set.</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="label">Backend Function URL</div>
+        <input type="text" id="gate-key-input" placeholder="https://your-project.functions.supabase.co/pitch-studio-proxy">
+        <div class="modal-note">This is just an address, not a secret — Evan will give you this URL once.</div>
+      </div>
+      <div class="modal-error" id="gate-error"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveGateKey()">Save & Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="overlay overlay-hidden" id="settings-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Settings</div>
+      <div class="modal-sub">Manage your backend connection and Pro Tool links.</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="label">Backend Function URL</div>
+        <input type="text" id="settings-key-input" placeholder="https://your-project.functions.supabase.co/pitch-studio-proxy">
+        <div class="modal-note">Not a secret — safe to store here. Your Anthropic key lives only on the backend.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="settings-section-title">Pro Tool Links</div>
+      <div class="modal-note">These open in a new tab from the Pro Tools panel. Paste your own workspace URLs (e.g. your GA4 property) so one click takes you straight there.</div>
+      <div class="modal-field">
+        <div class="label">📈 GA4</div>
+        <input type="text" id="settings-url-ga4" placeholder="https://analytics.google.com">
+      </div>
+      <div class="modal-field">
+        <div class="label">🎵 TikTok</div>
+        <input type="text" id="settings-url-tiktok" placeholder="https://www.tiktok.com/search">
+      </div>
+      <div class="modal-field">
+        <div class="label">▶️ YouTube</div>
+        <input type="text" id="settings-url-youtube" placeholder="https://youtube.com">
+      </div>
+      <div class="modal-field">
+        <div class="label">🔍 Google</div>
+        <input type="text" id="settings-url-google" placeholder="https://www.google.com">
+      </div>
+
+      <div class="modal-error" id="settings-error"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
+        <button class="btn-primary" onclick="saveSettings()">Save</button>
+      </div>
+      <span class="saved-flash" id="settings-saved">✓ Saved</span>
+
+      <div class="divider" style="margin-top:6px;"></div>
+      <button class="btn-secondary" onclick="settingsClearPitches()">Clear all pitches</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- SEARCH FIRST MODE -->
+    <div id="mode-search">
+      <div class="sidebar-section">
+        <div class="label">Search Topic</div>
+        <input type="text" id="search-topic-input" placeholder="e.g. Dollar Tree DIY storage">
+        <div class="type-row">
+          <button class="type-btn imp-active" id="s-btn-imp" onclick="sSetType('important')">✓ Important</button>
+          <button class="type-btn" id="s-btn-exp" onclick="sSetType('experimental')">Experimental</button>
+        </div>
+        <div class="cadence-row" style="margin-top:2px;">
+          <span style="font-size:12px;color:var(--gray-500);">Pitches to generate:</span>
+          <div class="cadence-num" style="margin-left:auto;">
+            <button class="cadence-btn" onclick="changeCadence('s',-1)">−</button>
+            <div class="cadence-val" id="s-cadence-val">3</div>
+            <button class="cadence-btn" onclick="changeCadence('s',1)">+</button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doSearch()" id="search-btn">Search TikTok, Google & YouTube →</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <div class="label">Pro Tools</div>
+        <div class="hint" style="margin-bottom:4px;">Open in new tab — paste findings into source URL on any card</div>
+        <div class="pro-tools-grid">
+          <a class="pro-tool-btn" id="tool-ga4" href="https://analytics.google.com" target="_blank"><span class="pro-tool-icon">📈</span>GA4</a>
+          <a class="pro-tool-btn" id="tool-tiktok" href="https://www.tiktok.com/search" target="_blank"><span class="pro-tool-icon">🎵</span>TikTok</a>
+          <a class="pro-tool-btn" id="tool-youtube" href="https://youtube.com" target="_blank"><span class="pro-tool-icon">▶️</span>YouTube</a>
+          <a class="pro-tool-btn" id="tool-google" href="https://www.google.com" target="_blank"><span class="pro-tool-icon">🔍</span>Google</a>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <div class="label">Pending Topics</div>
+        <div class="topic-tag-list" id="s-topic-list">
+          <div class="hint">Topics you've searched will appear here</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPIC FIRST MODE -->
+    <div id="mode-topic" style="display:none;display:flex;flex-direction:column;gap:16px;">
+      <div class="sidebar-section">
+        <div class="label">Add Topic</div>
+        <div class="cadence-row">
+          <input type="text" id="t-topic-input" placeholder="e.g. Honey Oak Cabinets" onkeydown="if(event.key==='Enter')addTopic()">
+          <div class="cadence-num">
+            <button class="cadence-btn" onclick="changeCadence('t',-1)">−</button>
+            <div class="cadence-val" id="t-cadence-val">3</div>
+            <button class="cadence-btn" onclick="changeCadence('t',1)">+</button>
+          </div>
+        </div>
+        <div class="type-row">
+          <button class="type-btn imp-active" id="t-btn-imp" onclick="tSetType('important')">✓ Important</button>
+          <button class="type-btn" id="t-btn-exp" onclick="tSetType('experimental')">Experimental</button>
+        </div>
+        <button class="btn-secondary" onclick="addTopic()">+ Add to list</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <div class="label">Or Paste Full List</div>
+        <textarea id="paste-input" placeholder="One per line:&#10;Dollar Tree DIY, 5, important&#10;IKEA Patio Table, 3, experimental&#10;Honey Oak Cabinets, 4, important"></textarea>
+        <button class="btn-secondary" onclick="parseList()">Parse List</button>
+        <div class="hint">Format: Topic, cadence, important or experimental — topic names can include commas</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <div class="label">Topic List <span id="t-count" style="color:var(--gray-300);font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;"></span></div>
+        <div class="topic-tag-list" id="t-topic-list">
+          <div class="hint">No topics yet</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <button class="btn-primary" id="gen-btn" onclick="generatePitches()">Generate Pitches →</button>
+        <div class="hint" id="gen-hint" style="text-align:center;">Add topics, then generate</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOOLBAR -->
+    <div class="main-toolbar">
+      <button class="filter-btn f-all" id="f-all" onclick="setFilter('all')">All</button>
+      <button class="filter-btn" id="f-imp" onclick="setFilter('important')">Important</button>
+      <button class="filter-btn" id="f-exp" onclick="setFilter('experimental')">Experimental</button>
+      <div class="toolbar-right">
+        <div class="toolbar-count" id="pitch-count"></div>
+        <button class="btn-secondary" style="width:auto;padding:5px 14px;font-size:12px;" onclick="clearPitches()" id="clear-btn">Clear all</button>
+      </div>
+    </div>
+
+    <!-- SEARCH RESULTS PANEL -->
+    <div class="search-panel" id="search-panel">
+      <div class="search-panel-header">
+        <div class="search-panel-title" id="search-panel-title">Search results</div>
+        <div class="search-tabs">
+          <button class="search-tab active" id="st-all" onclick="filterSearchResults('all')">All</button>
+          <button class="search-tab" id="st-tiktok" onclick="filterSearchResults('tiktok')">🎵 TikTok</button>
+          <button class="search-tab" id="st-google" onclick="filterSearchResults('google')">🔍 Google</button>
+          <button class="search-tab" id="st-youtube" onclick="filterSearchResults('youtube')">▶️ YouTube</button>
+        </div>
+        <button onclick="closeSearchPanel()" style="margin-left:10px;background:none;border:none;cursor:pointer;color:var(--gray-300);font-size:16px;">×</button>
+      </div>
+      <div class="search-results" id="search-results-list"></div>
+    </div>
+
+    <!-- PITCHES: MASTER-DETAIL -->
+    <div class="pitches-split" id="pitches-split">
+      <div class="pitch-list-pane" id="pitch-list-pane"></div>
+      <div class="pitch-detail-pane" id="pitch-detail-pane">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">✏️</div>
+          <div class="empty-title">Two ways to start</div>
+          <div class="empty-sub">
+            <strong>Search First:</strong> Enter a topic to find TikToks, Google trends, and YouTube content — then build pitches from what you find.<br><br>
+            <strong>Topic First:</strong> Add your SEO topics and cadence — get pitches instantly, then fill in source URLs from your pro tools.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+var topics = [];
+var pitches = [];
+var selectedPitchIndex = null;
+var searchResults = [];
+var selectedSources = {};
+var currentMode = 'search';
+var currentType = { s: 'important', t: 'important' };
+var cadence = { s: 3, t: 3 };
+var currentFilter = 'all';
+
+// Persist topics/pitches to this browser's localStorage so they survive a
+// page reload or reopening the file later. Called automatically whenever
+// the topic list or pitch list re-renders, so no call site is ever missed.
+function savePersistedState() {
+  try {
+    localStorage.setItem('hunkerPitchStudio_topics', JSON.stringify(topics));
+    localStorage.setItem('hunkerPitchStudio_pitches', JSON.stringify(pitches));
+    localStorage.setItem('hunkerPitchStudio_selectedPitchIndex', JSON.stringify(selectedPitchIndex));
+  } catch(e) {
+    // Storage full or unavailable — fail silently, nothing critical is lost
+    // mid-session, just persistence across reloads.
+  }
+}
+
+function loadPersistedState() {
+  try {
+    var t = JSON.parse(localStorage.getItem('hunkerPitchStudio_topics'));
+    var p = JSON.parse(localStorage.getItem('hunkerPitchStudio_pitches'));
+    var s = JSON.parse(localStorage.getItem('hunkerPitchStudio_selectedPitchIndex'));
+    if(Array.isArray(t)) topics = t;
+    if(Array.isArray(p)) pitches = p;
+    if(typeof s === 'number') selectedPitchIndex = s;
+  } catch(e) {
+    // No valid saved state — start fresh, this is expected on first run.
+  }
+}
+var searchResultFilter = 'all';
+
+// Cap on pitches generated per click, for creative quality and fast feedback.
+// Push much beyond this and Claude's pitches start repeating angles/structures
+// across unrelated topics — she works through her full list in rounds instead.
+var MAX_PITCHES_PER_GENERATION = 15;
+
+// Escapes text before inserting via innerHTML so any '<', '>', '&', or quote
+// characters that appear naturally in AI-generated copy (e.g. "<$30 makeover",
+// "swap <old> for <new>") are always rendered as literal text, never parsed
+// as HTML tags. Without this, a stray '<letter' sequence can make the browser
+// swallow the rest of a card's markup while hunting for a matching close tag.
+function escapeHtml(str) {
+  if(str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ════════════════════════════════════
+// API KEY + SETTINGS
+// ════════════════════════════════════
+var DEFAULT_TOOL_URLS = {
+  ga4: 'https://analytics.google.com',
+  tiktok: 'https://www.tiktok.com/search',
+  youtube: 'https://youtube.com',
+  google: 'https://www.google.com'
+};
+
+function getApiKey() {
+  return localStorage.getItem('hunkerPitchStudio_functionUrl') || '';
+}
+function setApiKey(k) {
+  localStorage.setItem('hunkerPitchStudio_functionUrl', k);
+}
+function getToolUrls() {
+  try {
+    var stored = JSON.parse(localStorage.getItem('hunkerPitchStudio_toolUrls'));
+    return Object.assign({}, DEFAULT_TOOL_URLS, stored || {});
+  } catch(e) {
+    return Object.assign({}, DEFAULT_TOOL_URLS);
+  }
+}
+function setToolUrls(urls) {
+  localStorage.setItem('hunkerPitchStudio_toolUrls', JSON.stringify(urls));
+}
+
+function applyToolUrls() {
+  var urls = getToolUrls();
+  document.getElementById('tool-ga4').href = urls.ga4;
+  document.getElementById('tool-tiktok').href = urls.tiktok;
+  document.getElementById('tool-youtube').href = urls.youtube;
+  document.getElementById('tool-google').href = urls.google;
+}
+
+function checkGate() {
+  if(!getApiKey()) {
+    document.getElementById('gate-overlay').classList.remove('overlay-hidden');
+  } else {
+    document.getElementById('gate-overlay').classList.add('overlay-hidden');
+  }
+}
+
+function saveGateKey() {
+  var val = document.getElementById('gate-key-input').value.trim();
+  var errEl = document.getElementById('gate-error');
+  if(!val) {
+    errEl.textContent = 'Paste the backend Function URL to continue.';
+    errEl.classList.add('visible');
+    return;
+  }
+  setApiKey(val);
+  errEl.classList.remove('visible');
+  document.getElementById('gate-overlay').classList.add('overlay-hidden');
+}
+
+function openSettings() {
+  document.getElementById('settings-key-input').value = getApiKey();
+  var urls = getToolUrls();
+  document.getElementById('settings-url-ga4').value = urls.ga4;
+  document.getElementById('settings-url-tiktok').value = urls.tiktok;
+  document.getElementById('settings-url-youtube').value = urls.youtube;
+  document.getElementById('settings-url-google').value = urls.google;
+  document.getElementById('settings-error').classList.remove('visible');
+  document.getElementById('settings-saved').classList.remove('visible');
+  document.getElementById('settings-overlay').classList.remove('overlay-hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.add('overlay-hidden');
+}
+
+function saveSettings() {
+  var key = document.getElementById('settings-key-input').value.trim();
+  var errEl = document.getElementById('settings-error');
+  if(!key) {
+    errEl.textContent = 'Backend Function URL cannot be empty.';
+    errEl.classList.add('visible');
+    return;
+  }
+  setApiKey(key);
+  setToolUrls({
+    ga4: document.getElementById('settings-url-ga4').value.trim() || DEFAULT_TOOL_URLS.ga4,
+    tiktok: document.getElementById('settings-url-tiktok').value.trim() || DEFAULT_TOOL_URLS.tiktok,
+    youtube: document.getElementById('settings-url-youtube').value.trim() || DEFAULT_TOOL_URLS.youtube,
+    google: document.getElementById('settings-url-google').value.trim() || DEFAULT_TOOL_URLS.google
+  });
+  applyToolUrls();
+  errEl.classList.remove('visible');
+  var flash = document.getElementById('settings-saved');
+  flash.classList.add('visible');
+  setTimeout(function(){ flash.classList.remove('visible'); }, 1800);
+}
+
+function settingsClearPitches() {
+  if(confirm('Clear all pitches and topics? This cannot be undone.')) {
+    clearPitches();
+    closeSettings();
+  }
+}
+
+// Calls the Supabase Edge Function proxy, which holds the real Anthropic
+// API key server-side. The browser never sees or stores an Anthropic key.
+async function anthropicCall(body) {
+  var functionUrl = getApiKey();
+  if(!functionUrl) {
+    checkGate();
+    throw new Error('No backend URL set. Please add the Pitch Studio backend Function URL.');
+  }
+  var resp;
+  try {
+    resp = await fetch(functionUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } catch(networkErr) {
+    throw new Error('Could not reach the backend. Check the Function URL in Settings (⚙️) and your internet connection.');
+  }
+  if(!resp.ok) {
+    var errText = '';
+    try { var errJson = await resp.json(); errText = errJson.error && errJson.error.message ? errJson.error.message : JSON.stringify(errJson); }
+    catch(e) { errText = resp.status + ' ' + resp.statusText; }
+    throw new Error(errText);
+  }
+  return resp.json();
+}
+
+// init
+checkGate();
+applyToolUrls();
+loadPersistedState();
+renderTTopics();
+renderPitches();
+
+// ════════════════════════════════════
+// MODE SWITCHING
+// ════════════════════════════════════
+function switchMode(m) {
+  currentMode = m;
+  document.getElementById('tab-search').className = 'mode-tab' + (m==='search'?' active':'');
+  document.getElementById('tab-topic').className  = 'mode-tab' + (m==='topic' ?' active':'');
+  document.getElementById('mode-search').style.display = m==='search'?'flex':'none';
+  document.getElementById('mode-topic').style.display  = m==='topic' ?'flex':'none';
+  if(m==='search'){
+    document.getElementById('mode-search').style.flexDirection='column';
+    document.getElementById('mode-search').style.gap='16px';
+  }
+}
+// init
+document.getElementById('mode-search').style.display='flex';
+document.getElementById('mode-search').style.flexDirection='column';
+document.getElementById('mode-search').style.gap='16px';
+document.getElementById('mode-topic').style.display='none';
+
+// ════════════════════════════════════
+// TYPE / CADENCE
+// ════════════════════════════════════
+function sSetType(t) {
+  currentType.s = t;
+  document.getElementById('s-btn-imp').className = 'type-btn' + (t==='important'?' imp-active':'');
+  document.getElementById('s-btn-exp').className = 'type-btn' + (t==='experimental'?' exp-active':'');
+}
+function tSetType(t) {
+  currentType.t = t;
+  document.getElementById('t-btn-imp').className = 'type-btn' + (t==='important'?' imp-active':'');
+  document.getElementById('t-btn-exp').className = 'type-btn' + (t==='experimental'?' exp-active':'');
+}
+function changeCadence(mode, delta) {
+  cadence[mode] = Math.max(1, Math.min(10, cadence[mode] + delta));
+  document.getElementById(mode+'-cadence-val').textContent = cadence[mode];
+}
+
+// ════════════════════════════════════
+// SEARCH FIRST MODE
+// ════════════════════════════════════
+async function doSearch() {
+  var topic = document.getElementById('search-topic-input').value.trim();
+  if(!topic) return;
+  var btn = document.getElementById('search-btn');
+  btn.disabled = true; btn.textContent = 'Searching…';
+
+  // Add to pending topics
+  var exists = topics.find(function(t){return t.name.toLowerCase()===topic.toLowerCase();});
+  if(!exists) {
+    topics.push({name:topic, cadence:cadence.s, type:currentType.s, selected:false});
+    renderSTopics();
+  }
+
+  // Use Claude to simulate search results with realistic content
+  try {
+    var data = await anthropicCall({
+      model:'claude-sonnet-4-6',
+      max_tokens:2000,
+      system:`You generate realistic search result suggestions for a Hunker.com audience development editor who is researching trending home/DIY content. Given a topic, return a JSON array of 9 results — 3 TikTok, 3 Google, 3 YouTube — that represent the kinds of trending content she would actually find. Make them feel real and specific. Return ONLY a JSON array, no markdown.
+
+Each result object:
+{
+  "platform": "tiktok" | "google" | "youtube",
+  "title": "realistic content title",
+  "creator": "realistic creator/source name",
+  "meta": "views/engagement or date info",
+  "url": "realistic but fictional URL",
+  "angle": "one sentence on how this could inspire a Hunker pitch"
+}`,
+      messages:[{role:'user',content:'Topic: ' + topic}]
+    });
+    var raw = data.content[0].text.trim().replace(/^```json\s*/i,'').replace(/```$/i,'').trim();
+    searchResults = JSON.parse(raw);
+    renderSearchResults();
+    document.getElementById('search-panel').classList.add('visible');
+    document.getElementById('search-panel-title').textContent = 'Trending content for "' + topic + '"';
+
+    // Also auto-generate pitches for this topic
+    await generateForTopic({name:topic, cadence:cadence.s, type:currentType.s});
+
+  } catch(e) {
+    alert('Search failed: ' + e.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Search TikTok, Google & YouTube →';
+  document.getElementById('search-topic-input').value = '';
+}
+
+function renderSearchResults() {
+  var list = document.getElementById('search-results-list');
+  var icons = {tiktok:'🎵', google:'🔍', youtube:'▶️'};
+  var filtered = searchResultFilter === 'all' ? searchResults :
+    searchResults.filter(function(r){return r.platform===searchResultFilter;});
+
+  list.innerHTML = filtered.map(function(r, i) {
+    var sel = selectedSources[i] ? ' selected' : '';
+    return '<div class="search-result'+sel+'" onclick="selectSource('+i+',this)" data-url="'+escapeHtml(r.url)+'" data-title="'+escapeHtml(r.title)+'">' +
+      '<div class="sr-platform">'+icons[r.platform]+'</div>' +
+      '<div class="sr-body">' +
+        '<div class="sr-title">'+escapeHtml(r.title)+'</div>' +
+        '<div class="sr-meta">'+escapeHtml(r.creator)+' · '+escapeHtml(r.meta)+'</div>' +
+        '<div class="sr-meta" style="color:var(--teal-mid);margin-top:2px;">→ '+escapeHtml(r.angle)+'</div>' +
+      '</div>' +
+      '<div class="sr-select">'+(selectedSources[i]?'✓ Used':'Use')+'</div>' +
+    '</div>';
+  }).join('');
+}
+
+function filterSearchResults(f) {
+  searchResultFilter = f;
+  ['all','tiktok','google','youtube'].forEach(function(id){
+    document.getElementById('st-'+id).className = 'search-tab' + (id===f?' active':'');
+  });
+  renderSearchResults();
+}
+
+function selectSource(i, el) {
+  selectedSources[i] = !selectedSources[i];
+  renderSearchResults();
+  // Fill source URL into the most recent pitch card that doesn't have one
+  if(selectedSources[i] && searchResults[i]) {
+    var r = searchResults[i];
+    var inputs = document.querySelectorAll('.source-url-input');
+    for(var j=0; j<inputs.length; j++) {
+      if(!inputs[j].value) {
+        inputs[j].value = r.url;
+        inputs[j].style.borderColor = 'var(--teal-lt)';
+        // Update footer chip
+        var card = inputs[j].closest('.pitch-card');
+        if(card) {
+          var chip = card.querySelector('.source-chip');
+          if(chip) chip.textContent = r.title.substring(0,40)+'…';
+        }
+        break;
+      }
+    }
+  }
+}
+
+function closeSearchPanel() {
+  document.getElementById('search-panel').classList.remove('visible');
+}
+
+function renderSTopics() {
+  var el = document.getElementById('s-topic-list');
+  if(!topics.length) {
+    el.innerHTML = '<div class="hint">Topics you\'ve searched will appear here</div>';
+    return;
+  }
+  el.innerHTML = topics.map(function(t,i){
+    var c = t.type==='important'?'var(--teal)':'var(--pink)';
+    var bg = t.type==='important'?'var(--teal-pale)':'var(--pink-lt)';
+    return '<div class="topic-tag"><span class="tag-type" style="background:'+bg+';color:'+c+';">'+(t.type==='important'?'IMP':'EXP')+'</span>'+escapeHtml(t.name)+'<span class="tag-cadence">×'+t.cadence+'</span><span class="tag-remove" onclick="removeTopic('+i+')">×</span></div>';
+  }).join('');
+}
+
+// ════════════════════════════════════
+// TOPIC FIRST MODE
+// ════════════════════════════════════
+function addTopic() {
+  var val = document.getElementById('t-topic-input').value.trim();
+  if(!val) return;
+  topics.push({name:val, cadence:cadence.t, type:currentType.t, selected:false});
+  document.getElementById('t-topic-input').value = '';
+  renderTTopics();
+}
+
+function parseList() {
+  var raw = document.getElementById('paste-input').value.trim();
+  if(!raw) return;
+  raw.split('\n').forEach(function(line){
+    line = line.trim();
+    if(!line) return;
+    // Match from the END of the line: ", <cadence>, <important|experimental>"
+    // This lets topic names themselves contain commas safely.
+    var m = line.match(/^(.*),\s*(\d+)\s*,\s*(important|experimental)\s*$/i);
+    if(m) {
+      topics.push({name:m[1].trim(), cadence:parseInt(m[2])||3, type:m[3].toLowerCase(), selected:false});
+      return;
+    }
+    // Fallback: "<name>, <cadence>" with no type given
+    var m2 = line.match(/^(.*),\s*(\d+)\s*$/);
+    if(m2) {
+      topics.push({name:m2[1].trim(), cadence:parseInt(m2[2])||3, type:'important', selected:false});
+      return;
+    }
+    // Fallback: no recognizable cadence/type — treat whole line as the topic name
+    topics.push({name:line, cadence:3, type:'important', selected:false});
+  });
+  document.getElementById('paste-input').value = '';
+  renderTTopics();
+}
+
+function removeTopic(i) {
+  topics.splice(i,1);
+  renderTTopics();
+  renderSTopics();
+}
+
+function toggleTopicSelected(i) {
+  topics[i].selected = !topics[i].selected;
+  renderTTopics();
+}
+
+function renderTTopics() {
+  var el = document.getElementById('t-topic-list');
+  var btn = document.getElementById('gen-btn');
+  var hint = document.getElementById('gen-hint');
+  var total = topics.reduce(function(s,t){return s+t.cadence;},0);
+  var selectedTopics = topics.filter(function(t){return t.selected;});
+  var selectedTotal = selectedTopics.reduce(function(s,t){return s+t.cadence;},0);
+
+  document.getElementById('t-count').textContent = topics.length+' topics · '+total+' pitches';
+
+  if(!topics.length){
+    el.innerHTML='<div class="hint">No topics yet</div>';
+    btn.disabled = true;
+    hint.textContent = 'Add topics, then generate';
+    savePersistedState();
+    return;
+  }
+
+  el.innerHTML = topics.map(function(t,i){
+    var c=t.type==='important'?'var(--teal)':'var(--pink)';
+    var bg=t.type==='important'?'var(--teal-pale)':'var(--pink-lt)';
+    var checked = t.selected ? ' checked' : '';
+    var dimmed = t.selected ? '' : ' style="opacity:0.45;"';
+    return '<div class="topic-tag"'+dimmed+'>' +
+      '<input type="checkbox" onclick="toggleTopicSelected('+i+')"'+checked+' style="margin-right:2px;">' +
+      '<span class="tag-type" style="background:'+bg+';color:'+c+';">'+(t.type==='important'?'IMP':'EXP')+'</span>'+escapeHtml(t.name)+
+      '<span class="tag-cadence">×'+t.cadence+'</span>' +
+      '<span class="tag-remove" onclick="removeTopic('+i+')">×</span>' +
+    '</div>';
+  }).join('');
+
+  // Enforce the per-generation cap based on SELECTED topics only
+  if(selectedTotal === 0) {
+    btn.disabled = true;
+    hint.textContent = 'Check at least one topic to generate';
+    hint.style.color = '';
+  } else if(selectedTotal > MAX_PITCHES_PER_GENERATION) {
+    btn.disabled = true;
+    hint.innerHTML = selectedTotal+' / '+MAX_PITCHES_PER_GENERATION+' pitches selected — <strong>uncheck some topics</strong> or lower cadence to generate a round';
+    hint.style.color = '#B91C1C';
+  } else {
+    btn.disabled = false;
+    hint.textContent = selectedTotal+' / '+MAX_PITCHES_PER_GENERATION+' pitches selected — will generate '+selectedTotal+' pitches for this round';
+    hint.style.color = '';
+  }
+
+  renderSTopics();
+  savePersistedState();
+}
+
+// ════════════════════════════════════
+// GENERATE PITCHES
+// ════════════════════════════════════
+async function generateForTopic(topic) {
+  showLoadingCards(topic.cadence);
+  try {
+    var newPitches = await callClaude([topic]);
+    pitches = pitches.concat(newPitches);
+    renderPitches();
+  } catch(e) {
+    alert('Pitch generation failed: ' + e.message);
+    renderPitches();
+  }
+}
+
+// Splits topics into batches so no single API call is asked to generate more
+// pitches than can reliably fit in one response. Generating too many pitches
+// in one call risks the response getting cut off mid-JSON (truncation),
+// which fails to parse. Capping at ~10 pitches per call keeps each response
+// comfortably within its token budget regardless of how large her full list is.
+function chunkTopicsByCadence(topicArr, maxPitchesPerBatch) {
+  var batches = [];
+  var current = [];
+  var count = 0;
+  topicArr.forEach(function(t) {
+    if(count + t.cadence > maxPitchesPerBatch && current.length) {
+      batches.push(current);
+      current = [];
+      count = 0;
+    }
+    current.push(t);
+    count += t.cadence;
+  });
+  if(current.length) batches.push(current);
+  return batches;
+}
+
+async function generatePitches() {
+  var selectedTopics = topics.filter(function(t){ return t.selected; });
+  var selectedTotal = selectedTopics.reduce(function(s,t){return s+t.cadence;},0);
+
+  if(!selectedTopics.length) return;
+  if(selectedTotal > MAX_PITCHES_PER_GENERATION) return; // button should already be disabled — hard guard
+
+  var btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  pitches = [];
+  showLoadingCards(selectedTotal);
+
+  var batches = chunkTopicsByCadence(selectedTopics, 10);
+  var errors = [];
+
+  for(var i=0; i<batches.length; i++) {
+    if(batches.length > 1) btn.textContent = 'Generating ' + (i+1) + '/' + batches.length + '…';
+    else btn.textContent = 'Generating…';
+    try {
+      var newPitches = await callClaude(batches[i]);
+      pitches = pitches.concat(newPitches);
+      renderPitches();
+    } catch(e) {
+      errors.push('Batch ' + (i+1) + ': ' + e.message);
+    }
+  }
+
+  if(errors.length) {
+    alert('Some batches failed and were skipped:\n\n' + errors.join('\n'));
+  }
+  btn.disabled = false; btn.textContent = 'Regenerate →';
+}
+
+function showLoadingCards(n) {
+  var listPane = document.getElementById('pitch-list-pane');
+  var detailPane = document.getElementById('pitch-detail-pane');
+  var existingEmpty = document.getElementById('empty-state');
+  if(existingEmpty) existingEmpty.style.display = 'none';
+  detailPane.innerHTML = '<div class="loading-card"><div class="loading-bar w-80"></div><div class="loading-bar w-60"></div><div class="loading-bar w-40"></div></div>';
+  var loaders = Array.from({length:Math.min(n,6)}).map(function(){
+    return '<div class="loading-card" style="padding:14px;"><div class="loading-bar w-80"></div><div class="loading-bar w-60"></div></div>';
+  }).join('');
+  listPane.innerHTML = loaders;
+}
+
+async function callClaude(topicList) {
+  var topicStr = topicList.map(function(t){
+    return '- "'+t.name+'" ('+t.type+', generate '+t.cadence+' pitches)';
+  }).join('\n');
+
+  var data = await anthropicCall({
+      model:'claude-sonnet-4-6',
+      max_tokens:8000,
+      system:`You are an expert pitch writer for Hunker.com, a home improvement and DIY lifestyle site by Static Media. You deeply understand Hunker's editorial voice and SEO headline formulas.
+
+HUNKER HEADLINE FORMULAS:
+1. "Not X: The [Better/Smarter/More Creative] Way To [Outcome]"
+2. "Ditch/Skip/Forget [Expected Thing] — [Alternative] Is Better"
+3. "Transform/Turn [Unexpected Item] Into [Desirable Thing]"
+4. "[Celebrity/Brand] Has A Surprising Idea For Your [Home Area]"
+5. "The [Adj] [Item] That [Does Unexpected Thing]"
+6. "[Number] Things That Aren't [Expected Answer]"
+7. "Stop [Doing X] — This Is The Smarter Way"
+
+VOICE: Practical, budget-conscious, achievable. Homeowners and renters wanting results without spending a lot. Celebrates hacks, thrift store finds, Dollar Tree DIYs, upcycling, unexpected alternatives.
+
+CONTENT TYPES: Feature (6+ paras), Mini Feature (4-6 paras), Short Article (max 3 paras)
+
+Return ONLY a valid JSON array — no markdown, no explanation.
+
+Each object:
+{
+  "topic": "source topic",
+  "type": "important" or "experimental",
+  "headline": "full Hunker-style headline",
+  "slug": "url-slug-stop-words-removed",
+  "keywords": "2-4 SEO keywords comma separated",
+  "seo_title": "SEO headline under 60 chars",
+  "notes": "1-2 sentence story overview",
+  "inspiration": "specific angle or data point making this timely",
+  "content_type": "Feature" or "Mini Feature" or "Short Article",
+  "evergreen": true or false,
+  "dupe_risk": "note on similar Hunker angles to check, or null"
+}`,
+      messages:[{role:'user',content:'Generate pitches:\n'+topicStr+'\n\nReturn only JSON array.'}]
+  });
+  var raw = data.content[0].text.trim().replace(/^```json\s*/i,'').replace(/```$/i,'').trim();
+  return JSON.parse(raw);
+}
+
+// ════════════════════════════════════
+// RENDER PITCHES
+// ════════════════════════════════════
+function setFilter(f) {
+  currentFilter = f;
+  ['all','imp','exp'].forEach(function(id){
+    document.getElementById('f-'+id).className = 'filter-btn';
+  });
+  if(f==='all') document.getElementById('f-all').className='filter-btn f-all';
+  else if(f==='important') document.getElementById('f-imp').className='filter-btn f-imp';
+  else document.getElementById('f-exp').className='filter-btn f-exp';
+  renderPitches();
+}
+
+function renderPitches() {
+  var listPane = document.getElementById('pitch-list-pane');
+  var detailPane = document.getElementById('pitch-detail-pane');
+
+  // Pair each pitch with its stable index in the master `pitches` array so
+  // selection survives filter changes (filtering only changes what's shown,
+  // never re-orders or re-indexes the underlying data).
+  var entries = pitches.map(function(p,idx){return {p:p, idx:idx};})
+    .filter(function(e){ return currentFilter==='all' || e.p.type===currentFilter; });
+
+  document.getElementById('pitch-count').textContent = entries.length+' pitch'+(entries.length!==1?'es':'');
+
+  if(!pitches.length) {
+    listPane.innerHTML = '';
+    detailPane.innerHTML = '<div class="empty-state" id="empty-state"><div class="empty-icon">✏️</div><div class="empty-title">Two ways to start</div><div class="empty-sub"><strong>Search First:</strong> Enter a topic to find TikToks, Google trends, and YouTube content — then build pitches from what you find.<br><br><strong>Topic First:</strong> Add your SEO topics and cadence — get pitches instantly, then fill in source URLs from your pro tools.</div></div>';
+    selectedPitchIndex = null;
+    savePersistedState();
+    return;
+  }
+
+  if(!entries.length) {
+    listPane.innerHTML = '<div class="pitch-list-empty">No pitches match this filter</div>';
+    detailPane.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No pitches here</div></div>';
+    savePersistedState();
+    return;
+  }
+
+  // Keep the current selection if it's still visible under this filter,
+  // otherwise fall back to the first visible pitch.
+  if(selectedPitchIndex === null || !entries.some(function(e){ return e.idx === selectedPitchIndex; })) {
+    selectedPitchIndex = entries[0].idx;
+  }
+
+  listPane.innerHTML = entries.map(function(e){
+    var p = e.p, idx = e.idx;
+    var active = idx === selectedPitchIndex ? ' active' : '';
+    var dotColor = p.type==='important' ? 'var(--teal)' : 'var(--pink)';
+    return '<div class="pitch-row'+active+'" onclick="selectPitch('+idx+')">' +
+      '<div class="pitch-row-headline">'+escapeHtml(p.headline)+'</div>' +
+      '<div class="pitch-row-meta"><span class="pitch-row-dot" style="background:'+dotColor+';"></span><span class="pitch-row-topic">'+escapeHtml(p.topic)+'</span></div>' +
+    '</div>';
+  }).join('');
+
+  renderDetailCard(selectedPitchIndex);
+  savePersistedState();
+}
+
+function selectPitch(idx) {
+  selectedPitchIndex = idx;
+  renderPitches();
+}
+
+function renderDetailCard(idx) {
+  var detailPane = document.getElementById('pitch-detail-pane');
+  var p = pitches[idx];
+  if(!p) { detailPane.innerHTML = ''; return; }
+
+  var isImp = p.type==='important';
+  var badge = isImp
+    ? '<span class="pitch-type-badge type-imp">IMPORTANT</span>'
+    : '<span class="pitch-type-badge type-exp">EXPERIMENTAL</span>';
+  var shelf = p.evergreen
+    ? '<span class="pill pill-teal field-copy-target">Evergreen</span>'
+    : '<span class="pill pill-amber field-copy-target">Short-term</span>';
+  var dupe = p.dupe_risk
+    ? '<div class="dupe-warning">⚠️ <span><strong>Dupe check:</strong> '+escapeHtml(p.dupe_risk)+'</span></div>'
+    : '';
+
+  detailPane.innerHTML = '<div class="pitch-card" id="card-'+idx+'">' +
+      '<div class="pitch-card-header">' +
+        '<div class="pitch-headline field-copy-target">'+escapeHtml(p.headline)+'</div>'+badge+
+        '<button class="field-copy-btn" onclick="copyFieldValue(this)" title="Copy headline">📋</button>' +
+      '</div>' +
+      '<div class="pitch-fields">' +
+        '<div class="pitch-field full source-url-wrap">' +
+          '<div class="field-label">Source URL <span style="color:var(--gray-300);font-weight:400;font-size:10px;letter-spacing:0;text-transform:none;">— paste from TikTok, YouTube, Google etc.</span></div>' +
+          '<input class="source-url-input field-copy-target" type="text" placeholder="Paste source URL here…" value="'+escapeHtml(p.sourceUrl||'')+'" onchange="updateSourceChip(this,'+idx+')">' +
+          '<button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy source URL">📋</button>' +
+          '<button class="find-source-btn" id="find-source-btn-'+idx+'" onclick="findSourceForPitch('+idx+',this)">🔎 Find Source</button>' +
+          renderFoundSources(idx, p) +
+        '</div>' +
+        '<div class="pitch-field full">' +
+          '<div class="field-label">Slug</div>' +
+          '<div class="field-value slug-val field-copy-target">'+escapeHtml(p.slug)+'</div>' +
+          '<button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy slug">📋</button>' +
+        '</div>' +
+        '<div class="pitch-field"><div class="field-label">Keywords</div><div class="field-value kw field-copy-target">'+escapeHtml(p.keywords)+'</div><button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy keywords">📋</button></div>' +
+        '<div class="pitch-field"><div class="field-label">SEO Title</div><div class="field-value field-copy-target">'+escapeHtml(p.seo_title)+'</div><button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy SEO title">📋</button></div>' +
+        '<div class="pitch-field full"><div class="field-label">Notes</div><div class="field-value field-copy-target">'+escapeHtml(p.notes)+'</div><button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy notes">📋</button></div>' +
+        '<div class="pitch-field full"><div class="field-label">Inspiration / Angle</div><div class="field-value field-copy-target">'+escapeHtml(p.inspiration)+'</div><button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy inspiration">📋</button></div>' +
+        '<div class="pitch-field"><div class="field-label">Content Type</div><span class="pill pill-purple field-copy-target">'+escapeHtml(p.content_type)+'</span><button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy content type">📋</button></div>' +
+        '<div class="pitch-field"><div class="field-label">Shelf Life</div>'+shelf+'<button class="field-copy-btn field-copy-btn--abs" onclick="copyFieldValue(this)" title="Copy shelf life">📋</button></div>' +
+      '</div>' +
+      dupe +
+      '<div class="dupe-check-section">' +
+        '<button class="dupe-check-btn" id="dupe-check-btn-'+idx+'" onclick="checkDupesForPitch('+idx+',this)">🔁 Check Hunker.com for Dupes</button>' +
+        renderDupeCheckResult(idx, p) +
+      '</div>' +
+      '<div class="pitch-card-footer">' +
+        '<span class="topic-chip">'+escapeHtml(p.topic)+'</span>' +
+        '<span class="source-chip" id="src-chip-'+idx+'">'+(p.sourceUrl?escapeHtml(p.sourceUrl.replace(/^https?:\/\/(www\.)?/,'').substring(0,40))+'…':'')+'</span>' +
+        '<button class="btn-copy" onclick="copyCard('+idx+',this)">Copy card text</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderFoundSources(idx, p) {
+  if(!p.foundSourcesChecked) return '';
+  if(!p.foundSources || !p.foundSources.length) {
+    return '<div class="found-sources"><div class="found-source-empty">No real, verifiable sources turned up for this topic. Try Search First mode, or search manually using the Pro Tools above.</div></div>';
+  }
+  return '<div class="found-sources">' +
+    p.foundSources.map(function(s, i) {
+      return '<div class="found-source-row">' +
+        '<div class="found-source-info">' +
+          '<div class="found-source-title">'+escapeHtml(s.title||s.url)+'</div>' +
+          '<div class="found-source-url">'+escapeHtml(s.url)+'</div>' +
+        '</div>' +
+        '<button class="found-source-use" onclick="useFoundSource('+idx+','+i+')">Use</button>' +
+      '</div>';
+    }).join('') +
+  '</div>';
+}
+
+async function findSourceForPitch(idx, btn) {
+  var p = pitches[idx];
+  var originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '🔎 Searching…';
+  try {
+    var data = await anthropicCall({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1500,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      system: `You help a Hunker.com editor find real, currently-existing source material for a home/DIY article pitch. Use the web search tool to find exactly 2 real pages (TikTok videos, YouTube videos, or articles/blog posts) that are directly relevant to the given topic and headline.
+
+Critical rules:
+- Only use URLs that actually appeared in your search results. Never invent, guess, or construct a URL yourself.
+- Prefer stable, well-established sources (official brand pages, established publishers, popular creators) over obscure or likely-temporary pages, since these are less likely to go dead later.
+- If you cannot find 2 ideal matches, return fewer (even just 1, or an empty array) rather than inventing one — but you must still respond with a JSON array as your entire final message. Never respond with an apology, a refusal, or any prose instead of the JSON.
+
+Respond with ONLY a JSON array, no markdown formatting, no explanation before or after:
+[{"url":"...", "title":"short description of what this source is"}, {"url":"...", "title":"..."}]`,
+      messages: [{ role: 'user', content: 'Topic: ' + p.topic + '\nHeadline: ' + p.headline + '\n\nFind 2 real, relevant sources.' }]
+    });
+
+    // The model may narrate before/after using the search tool (e.g. "Let me
+    // search for that..."). Only the LAST text block is the final answer —
+    // joining all text blocks together would corrupt the JSON with that
+    // narration. As a safety net, also extract just the [...] array in case
+    // any stray commentary slips in around it.
+    var textBlocks = (data.content || []).filter(function(b){ return b.type === 'text'; }).map(function(b){ return b.text; });
+    var lastText = textBlocks[textBlocks.length - 1] || '';
+    var raw = lastText.trim().replace(/^```json\s*/i,'').replace(/```$/i,'').trim();
+    var arrMatch = raw.match(/\[[\s\S]*\]/);
+    if(arrMatch) raw = arrMatch[0];
+
+    var results;
+    try {
+      results = JSON.parse(raw);
+    } catch(parseErr) {
+      // Claude didn't return the requested JSON (e.g. it couldn't find good
+      // sources and explained why in plain text instead). Show that
+      // explanation directly rather than a raw JSON-parse error.
+      btn.disabled = false;
+      btn.textContent = originalText;
+      alert('Find Source: ' + (lastText.trim().substring(0, 300) || 'No results could be found. Try again.'));
+      return;
+    }
+
+    p.foundSources = results.slice(0, 2);
+    p.foundSourcesChecked = true;
+    renderDetailCard(idx);
+    savePersistedState();
+  } catch(e) {
+    alert('Find Source failed: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+function useFoundSource(idx, i) {
+  var p = pitches[idx];
+  var src = p.foundSources && p.foundSources[i];
+  if(!src) return;
+  var card = document.getElementById('card-'+idx);
+  var input = card ? card.querySelector('.source-url-input') : null;
+  if(input) {
+    input.value = src.url;
+    updateSourceChip(input, idx);
+  }
+}
+
+function renderDupeCheckResult(idx, p) {
+  if(!p.dupeCheck) return '';
+  var d = p.dupeCheck;
+  var riskConfig = {
+    none:    { label: '✓ No Close Match',  cls: 'pill-teal'  },
+    low:     { label: 'Low Risk',           cls: 'pill-amber' },
+    medium:  { label: 'Medium Risk',        cls: 'pill-amber' },
+    high:    { label: '⚠️ High Risk',      cls: 'pill-red'   },
+    unknown: { label: '? Check Incomplete', cls: 'pill-purple' }
+  };
+  var cfg = riskConfig[d.risk] || { label: d.risk || 'Unknown', cls: 'pill-amber' };
+  var matchesHtml = (d.matches || []).map(function(m) {
+    return '<div class="dupe-match-row">' +
+      '<div class="dupe-match-title">'+escapeHtml(m.title || m.url)+'</div>' +
+      '<div class="dupe-match-url">'+escapeHtml(m.url)+'</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="dupe-check-result">' +
+    '<div class="dupe-check-summary"><span class="pill '+cfg.cls+'">'+escapeHtml(cfg.label)+'</span><span class="dupe-check-text">'+escapeHtml(d.summary||'')+'</span></div>' +
+    matchesHtml +
+  '</div>';
+}
+
+async function checkDupesForPitch(idx, btn) {
+  var p = pitches[idx];
+  var originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '🔁 Checking Hunker.com…';
+  try {
+    var data = await anthropicCall({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1500,
+      tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3, allowed_domains: ['hunker.com'] }],
+      system: `You help a Hunker.com editor check whether a proposed article pitch is too close to something already published on Hunker.com. Use the web search tool (restricted to hunker.com) to look for existing Hunker articles covering a very similar topic and angle to the pitch described.
+
+Risk levels:
+- "none": nothing closely related found on Hunker.com
+- "low": tangentially related content exists, but this pitch's angle is clearly distinct
+- "medium": a similar article exists, but this pitch has a genuinely different angle, format, or specific focus
+- "high": an existing Hunker article covers essentially the same topic and angle — this pitch would likely duplicate it
+
+Critical rules:
+- Only include URLs that actually appeared in your search results. Never invent or guess a URL.
+- If risk is "none", matches should be an empty array.
+- Include at most 2 matches, the most relevant ones.
+- You must ALWAYS respond with the JSON object below as your entire final message — even if the search tool returns zero results, times out, or you are uncertain. In that case use "risk":"none" and explain the situation in "summary". Never respond with an apology, a refusal, or any prose instead of the JSON — the JSON object is the only acceptable final response.
+
+Respond with ONLY this JSON object, no markdown formatting, no explanation before or after:
+{"risk":"none"|"low"|"medium"|"high", "summary":"one sentence explaining the risk level", "matches":[{"url":"...", "title":"..."}]}`,
+      messages: [{ role: 'user', content: 'Topic: ' + p.topic + '\nHeadline: ' + p.headline + '\nAngle/Notes: ' + (p.notes||'') + '\n\nCheck hunker.com for potential duplicates of this pitch.' }]
+    });
+
+    var textBlocks = (data.content || []).filter(function(b){ return b.type === 'text'; }).map(function(b){ return b.text; });
+    var lastText = textBlocks[textBlocks.length - 1] || '';
+    var raw = lastText.trim().replace(/^```json\s*/i,'').replace(/```$/i,'').trim();
+    var objMatch = raw.match(/\{[\s\S]*\}/);
+    if(objMatch) raw = objMatch[0];
+
+    var result;
+    try {
+      result = JSON.parse(raw);
+    } catch(parseErr) {
+      // Claude didn't comply with the JSON-only instruction (e.g. it apologized
+      // or explained instead). Rather than showing a raw parse-error dialog,
+      // fall back to a plain-text summary so the check still tells her something.
+      result = { risk: 'unknown', summary: (lastText.trim() || 'Could not complete the check — try again.').substring(0, 300), matches: [] };
+    }
+
+    p.dupeCheck = result;
+    renderDetailCard(idx);
+    savePersistedState();
+  } catch(e) {
+    alert('Dupe check failed: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+function copyFieldValue(btn) {
+  var container = btn.closest('.pitch-field') || btn.closest('.pitch-card-header');
+  if(!container) return;
+  var target = container.querySelector('.field-copy-target');
+  if(!target) return;
+  var text = (target.tagName === 'INPUT') ? target.value : target.textContent;
+  if(!text) return;
+  navigator.clipboard.writeText(text).then(function(){
+    var original = btn.textContent;
+    btn.textContent = '✓';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = original; btn.classList.remove('copied'); }, 1200);
+  });
+}
+
+function updateSourceChip(input, i) {
+  pitches[i].sourceUrl = input.value;
+  var chip = document.getElementById('src-chip-'+i);
+  if(chip && input.value) {
+    var short = input.value.replace(/^https?:\/\/(www\.)?/,'').substring(0,40);
+    chip.textContent = short+'…';
+  } else if(chip) {
+    chip.textContent = '';
+  }
+  savePersistedState();
+}
+
+function clearPitches() {
+  pitches = [];
+  topics = [];
+  selectedPitchIndex = null;
+  renderTTopics();
+  renderSTopics();
+  document.getElementById('pitch-list-pane').innerHTML = '';
+  document.getElementById('pitch-detail-pane').innerHTML = '<div class="empty-state" id="empty-state"><div class="empty-icon">✏️</div><div class="empty-title">Ready for your next cycle</div></div>';
+  document.getElementById('pitch-count').textContent = '';
+}
+
+// ════════════════════════════════════
+// COPY CARD
+// ════════════════════════════════════
+function copyCard(i, btn) {
+  var p = pitches[i];
+  var card = document.getElementById('card-'+i);
+  var sourceUrl = card ? card.querySelector('.source-url-input').value : (p.sourceUrl||'');
+  var text = [
+    'HEADLINE: '+p.headline,
+    'TYPE: '+p.type.toUpperCase(),
+    'SLUG: '+p.slug,
+    'KEYWORDS: '+p.keywords,
+    'SEO TITLE: '+p.seo_title,
+    sourceUrl ? 'SOURCE URL: '+sourceUrl : '',
+    'NOTES: '+p.notes,
+    'INSPIRATION: '+p.inspiration,
+    'CONTENT TYPE: '+p.content_type,
+    'EVERGREEN: '+(p.evergreen?'Yes':'No — short-term'),
+    p.dupe_risk ? 'DUPE CHECK: '+p.dupe_risk : ''
+  ].filter(Boolean).join('\n');
+
+  navigator.clipboard.writeText(text).then(function(){
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    setTimeout(function(){btn.textContent='Copy card text';btn.classList.remove('copied');},2000);
+  });
+}
+</script>
+</body>
+</html>
